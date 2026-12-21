@@ -1,0 +1,5 @@
+method,delta,lower,upper,improved,unchanged,worsened
+BM25 + MiniLM awal (semantic only),-0.0007,-0.1606,0.1501,7,6,7
+BM25 tuned,0.0036,-0.0466,0.0470,5,10,5
+BM25 + MiniLM tuned,0.0964,-0.0153,0.1995,10,6,4
+BM25 + E5 tuned,0.2310,0.1235,0.3571,12,8,0

@@ -1,0 +1,6 @@
+method,mean,median,p95
+BM25 awal,11.11,10.52,16.96
+BM25 + MiniLM awal (semantic only),296.57,273.09,503.09
+BM25 tuned,8.57,8.18,13.37
+BM25 + MiniLM tuned,295.23,280.94,386.55
+BM25 + E5 tuned,443.36,418.71,656.84

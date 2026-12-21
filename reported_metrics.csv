@@ -1,0 +1,6 @@
+method_id,method,nDCG@10,MRR@10,Recall@100
+B,Original BM25,0.4714,0.4947,0.9367
+S,MiniLM reranking of original BM25,0.4707,0.5396,0.9367
+T,Tuned BM25,0.4750,0.5026,0.9533
+M,Tuned BM25 + MiniLM,0.5678,0.6028,0.9533
+E,Tuned BM25 + E5-small,0.7024,0.7750,0.9533

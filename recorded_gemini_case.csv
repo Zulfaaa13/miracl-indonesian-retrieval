@@ -1,0 +1,2 @@
+query_id,BM25 + MiniLM + Gemini,BM25 + MiniLM tuned,delta,query
+128,0.2346,0.1413,0.0934,kapankah agama kristen muncul pertama kali?
