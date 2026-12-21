@@ -1,2 +1,21 @@
-query_id,BM25 + MiniLM + Gemini,BM25 + MiniLM tuned,delta,query
-128,0.2346,0.1413,0.0934,kapankah agama kristen muncul pertama kali?
+query_id,first_before,first_after,BM25 + MiniLM tuned,BM25 + MiniLM + Gemini,delta,query
+128,9,4,0.14126697285982898,0.20210734650054757,0.06084037364071859,kapankah agama kristen muncul pertama kali?
+220,1,2,1.0,0.6309297535714575,-0.36907024642854247,apakah hewan tercepat di dunia?
+3434,1,1,1.0,1.0,0.0,Apakah mata uang negara negara Latvia?
+2619,6,1,0.16716045496620227,0.46927872602275644,0.3021182710565542,Kapankah Kesultanan Utsmaniyah berdiri ?
+211,3,5,0.37590633587120725,0.34870224750355494,-0.027204088367652313,Apa yang dimaksud dengan kelas Kamikaze ?
+713,6,2,0.3562071871080222,0.6309297535714575,0.27472256646343535,apakah mata uang yang digunakan di Jerman ?
+5973,9,1,0.10209739512291163,0.3391602052736161,0.2370628101507045,Siapakah sultan ketiga puluh kesultanan Aceh?
+167,1,1,0.46927872602275644,0.46927872602275644,0.0,Kapan Badan Standardisasi Nasional didirikan?
+5421,1,3,1.0,0.5,-0.5,Tentang apakah cerita Hua Pi?
+486,3,2,0.3156484524795145,0.36005461457723403,0.044406162097719526,negara apakah yang paling banyak memproduksi etanol?
+1622,1,1,1.0,1.0,0.0,berapakah luas negara  Islandia?
+2210,1,1,0.6491644888741394,0.671833684552455,0.0226691956783156,apakah definisi ilmu geokimia?
+2842,1,1,0.6131471927654584,0.6131471927654584,0.0,Siapa sutradara film The Final Destination?
+5818,2,1,0.38685280723454163,0.6131471927654584,0.22629438553091674,berapakah jarak Bulan ke bumi?
+2010,1,1,1.0,1.0,0.0,dimankah letak provinsi Bengkulu?
+1041,2,2,0.6309297535714575,0.6309297535714575,0.0,Apa itu Acta Sanctorum?
+5249,3,1,0.5183322919267586,1.0,0.48166770807324144,Berapa jumlah alat musik yang dimainkan grup Potret?
+2851,1,1,1.0,1.0,0.0,Apakah Amy Rose adalah tokoh utama dalam serian Sonic?
+1244,19,19,0.0,0.0,0.0,Kapan Ruggeru II meninggal?
+4183,2,4,0.6309297535714575,0.43067655807339306,-0.20025319549806447,Dari mana Samaun Bakri berasal ?
