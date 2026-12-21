@@ -1,6 +1,6 @@
 # Pencarian teks bahasa Indonesia di MIRACL dengan BM25, MiniLM, dan E5
 
-[![Buka di Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1jXksFQdd9Pg3B3QMQIuhSP2miq_243bz?usp=sharing) [Lihat notebook](MIRACL_20_Query_Review.ipynb) · [Lihat hasil (CSV)](reported_metrics.csv)
+[![Buka di Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1X7D37RkkjnWKppOvTkb9lTpMhsKXbLmi?usp=sharing) [Lihat notebook](MIRACL_20_Query_Review.ipynb) · [Lihat hasil (CSV)](reported_metrics.csv)
 
 *Combining BM25 with MiniLM and E5 for Indonesian Passage Retrieval on MIRACL* · Naskah penelitian
 
