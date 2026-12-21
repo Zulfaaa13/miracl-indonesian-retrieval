@@ -2,7 +2,7 @@
 
 *Combining BM25 with MiniLM and E5 for Indonesian Passage Retrieval on MIRACL*
 
-[![Buka eksperimen lengkap di Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1WJPQXo0N7rviD98D0jeLgtWXyoT_XP5j?usp=sharing)  **[Baca naskah (PDF)](Jurnal/JIKI_Lecturer.pdf)** · [Unduh Word](Jurnal/JIKI_Lecturer.docx) · [Lihat notebook](MIRACL_20_Query_Review.ipynb) · [Lihat hasil (CSV)](reported_metrics.csv)
+[![Buka eksperimen lengkap di Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1WJPQXo0N7rviD98D0jeLgtWXyoT_XP5j?usp=sharing) · [Lihat notebook](MIRACL_20_Query_Review.ipynb) · [Lihat hasil (CSV)](reported_metrics.csv)
 
 **Seberapa besar manfaat menambahkan kemiripan makna ke skor BM25?** Pada 20 kueri yang sama, penggabungan BM25 dengan E5-small menghasilkan nDCG@10 tertinggi, yakni **0,7024**, dibandingkan dengan **0,4750** untuk BM25 setelah penyetelan. Pada jalur MiniLM, Gemini menaikkan skor rata-rata dari **0,5678** menjadi **0,5955**.
 
