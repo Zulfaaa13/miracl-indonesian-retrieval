@@ -1,12 +1,14 @@
-# Pencarian teks bahasa Indonesia di MIRACL dengan BM25, MiniLM, dan E5
+# Pencarian teks bahasa Indonesia di MIRACL
 
-[**Uji satu kueri di Colab**](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/Uji_Dosen.ipynb) · [**Eksperimen lengkap di Colab**](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/MIRACL_20_Query_Review.ipynb) · [Artikel PDF](Jurnal/JIKI_Lecturer.pdf) · [Artikel Word](Jurnal/JIKI_Lecturer.docx)
+*Combining BM25 with MiniLM and E5 for Indonesian Passage Retrieval on MIRACL*
 
-*Combining BM25 with MiniLM and E5 for Indonesian Passage Retrieval on MIRACL* · Naskah penelitian
+[![Buka eksperimen lengkap di Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1WJPQXo0N7rviD98D0jeLgtWXyoT_XP5j?usp=sharing)  **[Baca naskah (PDF)](Jurnal/JIKI_Lecturer.pdf)** · [Unduh Word](Jurnal/JIKI_Lecturer.docx) · [Lihat notebook](MIRACL_20_Query_Review.ipynb) · [Lihat hasil (CSV)](reported_metrics.csv)
 
-**Apakah pencarian membaik jika BM25 juga mempertimbangkan kemiripan makna?** Pada 20 kueri yang diuji, penggabungan skor BM25 dan E5-small menaikkan rata-rata nDCG@10 dari **0,4750** menjadi **0,7024**. Kedua metode memakai kandidat yang sama, yaitu 100 untuk masing-masing dari 19 kueri dan 75 untuk kueri 1041. Artinya, E5-small membantu menempatkan teks yang relevan lebih dekat ke urutan teratas.
+**Seberapa besar manfaat menambahkan kemiripan makna ke skor BM25?** Pada 20 kueri yang sama, penggabungan BM25 dengan E5-small menghasilkan nDCG@10 tertinggi, yakni **0,7024**, dibandingkan dengan **0,4750** untuk BM25 setelah penyetelan. Pada jalur MiniLM, Gemini menaikkan skor rata-rata dari **0,5678** menjadi **0,5955**.
 
-[Hasil utama](#hasil-utama) · [Metode](#metode) · [Panduan Colab](#panduan-colab) · [Arsip eksperimen](#arsip-hasil-eksperimen)
+[Hasil utama](#hasil-utama) · [Gemini](#pemeringkatan-ulang-dengan-gemini) · [Metode](#metode) · [Panduan Colab](#panduan-colab) · [Arsip eksperimen](#arsip-hasil-eksperimen)
+
+> **Ingin mencoba satu kueri?** [Buka uji singkat di Colab](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/Uji_Dosen.ipynb). Uji ini memakai CPU dan kunci Gemini milik Anda. Untuk memeriksa hasil tanpa kunci API, gunakan [arsip dan skrip verifikasi](#arsip-hasil-eksperimen).
 
 ## Hasil utama
 
@@ -24,6 +26,17 @@ Tabel berikut menggabungkan [skor pencarian](reported_metrics.csv) dan [waktu pe
 
 E5-small memberi hasil terbaik dalam sampel ini, tetapi membutuhkan rata-rata 443,36 ms per kueri. BM25 setelah penyetelan paling cepat dengan 8,57 ms per kueri. Waktu ini diukur pada sesi eksperimen dan dapat berubah pada perangkat lain.
 
+### Berapa kueri yang membaik?
+
+[Perbandingan berpasangan](recorded_paired.csv) menggunakan **BM25 awal (B)** sebagai acuan untuk setiap kueri. Selisih berikut berbeda dari perbandingan dengan BM25 setelah penyetelan (T) di atas.
+
+| Metode | Membaik | Tetap | Menurun | Δ nDCG@10 | Interval bootstrap 95% |
+|:--|--:|--:|--:|--:|:--|
+| M · BM25 + MiniLM | 10 | 6 | 4 | +0.0964 | [−0.0153, 0.1995] |
+| E · BM25 + E5-small | 12 | 8 | 0 | +0.2310 | [0.1235, 0.3571] |
+
+Interval MiniLM mencakup nol, sehingga arah perubahan rata-ratanya masih belum pasti. Studi ini hanya mencakup **20 dari 960 kueri pengembangan**. Kinerja E5-small pada seluruh set pengembangan masih perlu diuji.
+
 ### Pemeringkatan ulang dengan Gemini
 
 Anggaran API membatasi percobaan pada 20 dari 960 kueri pengembangan. Gemini 3.5 Flash-Lite mengurutkan ulang sepuluh kandidat teratas metode M pada **20 kueri yang sama**. Penilaian relevansi tidak dikirim ke model.
@@ -36,17 +49,6 @@ Anggaran API membatasi percobaan pada 20 dari 960 kueri pengembangan. Gemini 3.5
 Nilai nDCG@10 naik pada 8 kueri, tetap pada 8 kueri dan turun pada 4 kueri. Rata-rata selisih sebesar +0,0277 memiliki interval bootstrap 95% [−0,0734, 0,1217]. Interval ini mencakup nol, sehingga manfaatnya pada kueri lain masih belum pasti.
 
 Dari 25 permintaan, 20 menghasilkan peringkat valid dan 5 mengalami gangguan sementara (HTTP 503). Rata-rata waktu respons yang berhasil adalah 4,19 detik, di luar waktu pencarian, permintaan gagal dan jeda percobaan ulang.
-
-### Berapa kueri yang membaik?
-
-[Perbandingan berpasangan](recorded_paired.csv) menggunakan **BM25 awal (B)** sebagai acuan untuk setiap kueri. Selisih berikut berbeda dari perbandingan dengan BM25 setelah penyetelan (T) di atas.
-
-| Metode | Membaik | Tetap | Menurun | Δ nDCG@10 | Interval bootstrap 95% |
-|:--|--:|--:|--:|--:|:--|
-| M · BM25 + MiniLM | 10 | 6 | 4 | +0.0964 | [−0.0153, 0.1995] |
-| E · BM25 + E5-small | 12 | 8 | 0 | +0.2310 | [0.1235, 0.3571] |
-
-Interval MiniLM mencakup nol, sehingga arah perubahan rata-ratanya masih belum pasti. Studi ini hanya mencakup **20 dari 960 kueri pengembangan**. Kinerja E5-small pada seluruh set pengembangan masih perlu diuji.
 
 ## Metode
 
@@ -74,26 +76,58 @@ BM25 menilai kecocokan kata. MiniLM dan E5-small menilai kedekatan makna antara 
 
 [Kombinasi BM25 terpilih](recorded_bm25_grid.csv) adalah `k1 = 1.2` dan `b = 0.2`. Untuk melihat pengaruh penggabungan skor, bandingkan T, M, dan E. Metode S menggunakan kandidat dari B dan mengabaikan skor BM25 saat mengurutkan ulang.
 
+Untuk 19 kueri, BM25 menemukan 100 kandidat per kueri. Untuk kueri 1041, BM25 menemukan 75 kandidat. Ketiga metode T, M, dan E menggunakan himpunan kandidat yang sama pada setiap kueri.
+
 ## Panduan Colab
 
-**Uji dosen.** [Buka Uji_Dosen.ipynb](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/Uji_Dosen.ipynb). Gunakan CPU dan jalankan semua sel. Notebook menggunakan kandidat tersimpan untuk kueri 128 dan meminta satu peringkat baru dari Gemini. Jika terjadi gangguan sementara, tersedia hingga tiga percobaan. Skor satu kueri tidak mewakili Tabel 8.
+| Tujuan | Buka di Colab | Kebutuhan |
+|:--|:--|:--|
+| Mencoba Gemini pada kueri 128 | [Uji satu kueri](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/Uji_Dosen.ipynb) | CPU dan kunci Gemini |
+| Mengulang lima metode lokal | [Eksperimen lengkap](https://colab.research.google.com/drive/1WJPQXo0N7rviD98D0jeLgtWXyoT_XP5j?usp=sharing) · bagian 1–5 | GPU T4, tanpa kunci Gemini |
+| Memeriksa dua metode awal pada 960 kueri | [Eksperimen lengkap](https://colab.research.google.com/drive/1WJPQXo0N7rviD98D0jeLgtWXyoT_XP5j?usp=sharing) · bagian 6 | GPU T4, aktifkan `UJI_960` |
+| Mengulang perbandingan Gemini pada 20 kueri | [Eksperimen lengkap](https://colab.research.google.com/drive/1WJPQXo0N7rviD98D0jeLgtWXyoT_XP5j?usp=sharing) · bagian 7 | Hasil bagian 1–5 dan kunci Gemini |
 
-**Akses Gemini.** Sebelum menjalankan Gemini, simpan kunci sendiri sebagai `GEMINI_API_KEY` di Colab Secrets dan aktifkan akses notebook. Periksa kuota dan biaya proyek. Jangan memasukkan kunci ke kode atau mengunggahnya ke GitHub. Kueri dan sepuluh kutipan Wikipedia akan dikirim ke Google. Respons dapat berubah saat eksperimen diulang.
+1. **[Buka Google Colab](https://colab.research.google.com/drive/1WJPQXo0N7rviD98D0jeLgtWXyoT_XP5j?usp=sharing)** lalu pilih **File → Save a copy in Drive**. Jika tautan Drive meminta izin, [buka salinan GitHub di Colab](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/MIRACL_20_Query_Review.ipynb).
+2. Untuk eksperimen lengkap, pilih **Runtime → Change runtime type → T4 GPU**. Gunakan Python 3.12 atau lebih baru. Tinjau sel instalasi Java 21 dan pustaka Python. Opsi `trust_remote_code=True` menjalankan skrip pemuatan data MIRACL.
+3. Jika menggunakan Gemini, tambahkan `GEMINI_API_KEY` di **Secrets** dan aktifkan **Notebook access**. Periksa kuota serta biaya proyek. Setiap permintaan mengirim satu kueri dan sepuluh kutipan Wikipedia ke Google. Jangan menuliskan kunci di dalam kode.
+4. Jalankan sel secara berurutan sampai bagian yang diperlukan. Untuk hasil yang sebanding dengan Tabel 8, pilih `RISET_20` dan pastikan status akhir menunjukkan **20/20**. Simpan ZIP sebelum sesi berakhir.
 
-**Eksperimen lengkap.** [Buka notebook penelitian](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/MIRACL_20_Query_Review.ipynb) dengan GPU T4 dan Python 3.12 atau lebih baru. Sel awal memasang Java 21 dan pustaka Python. Tinjau skrip data MIRACL sebelum menjalankan `trust_remote_code=True`. Untuk evaluasi lokal tanpa API, cukup jalankan sampai bagian 5. Bagian 6 opsional dan menguji dua metode awal pada 960 kueri.
+<details>
+<summary><strong>Mode Gemini dan cara melanjutkan eksperimen yang terhenti</strong></summary>
 
-Pada bagian 7, pilih `RISET_20` untuk sampel artikel, `RISET_10` untuk sepuluh kueri awal atau `UJI_DOSEN` untuk satu kueri baru. Batas awal per eksekusi adalah 20 permintaan dan 15 menit untuk memulai permintaan. Jika belum selesai, jalankan ulang hanya sel terakhir dalam sesi yang sama. Untuk memulihkan hasil setelah sesi berakhir, jalankan kembali bagian lokal lalu aktifkan `PULIHKAN_ZIP` dan unggah ZIP hasil terbaru dari eksperimen yang sama. Simpan ZIP sebelum menutup sesi.
+| Mode | Kueri | Cara kerja |
+|:--|--:|:--|
+| `UJI_DOSEN` | 1 | Meminta peringkat baru untuk kueri 128 secara terpisah. |
+| `RISET_10` | 10 | Menguji sepuluh kueri pertama sesuai urutan sampel. |
+| `RISET_20` | 20 | Menguji seluruh sampel dan memakai kembali respons valid yang sudah tersimpan. |
 
-[Tautan Drive versi sebelumnya](https://colab.research.google.com/drive/1X7D37RkkjnWKppOvTkb9lTpMhsKXbLmi?usp=sharing) disertakan sebagai arsip. Gunakan tautan Colab dari GitHub di atas untuk versi terbaru.
+Batas awal untuk mode penelitian adalah 20 permintaan baru dan 15 menit untuk memulai permintaan per eksekusi. Percobaan ulang juga dihitung. Jika sesi masih aktif, jalankan ulang hanya sel terakhir. Jika sesi sudah berakhir, jalankan kembali bagian 1–5, aktifkan `PULIHKAN_ZIP` lalu unggah ZIP terbaru dari eksperimen yang sama.
+
+Respons baru dapat berbeda dari hasil arsip. Bandingkan metode pada kueri yang sama dan laporkan jumlah pasangan valid.
+
+</details>
 
 ## Arsip hasil eksperimen
 
-- [Ringkasan Gemini](recorded_gemini.csv), [perubahan tiap kueri](recorded_gemini_case.csv) dan [waktu respons dalam milidetik](recorded_gemini_time.csv).
-- [Skor berpasangan](hasil/gemini_sample_per_query.csv), [peringkat sebelum dan sesudah](hasil/gemini_sample_rankings.csv), [respons valid](hasil/gemini_audit.csv) dan [riwayat permintaan](hasil/percobaan.json).
-- [Skor lokal](hasil/per_query_metrics.csv), [peringkat lokal](hasil/rankings.csv), [ID penyetelan](hasil/tuning_query_ids.csv) dan [ID evaluasi](hasil/evaluation_query_ids.csv).
-- [Periksa hasil tanpa API](verifikasi.py) dengan Python, NumPy dan pandas. Jalankan `python verifikasi.py` dari folder repositori. Skrip memeriksa kandidat, hasil per kueri, dan interval bootstrap.
+| Data | Berkas |
+|:--|:--|
+| Sampel MIRACL | [240 kueri latih](hasil/tuning_query_ids.csv) · [20 kueri evaluasi](hasil/evaluation_query_ids.csv) |
+| Penyetelan | [BM25](recorded_bm25_grid.csv) · [MiniLM dan E5-small](recorded_fusion_grid.csv) |
+| Evaluasi lokal | [Ringkasan](reported_metrics.csv) · [Skor per kueri](hasil/per_query_metrics.csv) · [Peringkat](hasil/rankings.csv) |
+| Perbandingan lokal | [Selisih berpasangan](recorded_paired.csv) · [Latensi](recorded_latency.csv) |
+| Gemini | [Ringkasan](recorded_gemini.csv) · [Perubahan per kueri](recorded_gemini_case.csv) · [Skor berpasangan](hasil/gemini_sample_per_query.csv) · [Peringkat](hasil/gemini_sample_rankings.csv) |
+| Permintaan API | [Waktu respons](recorded_gemini_time.csv) · [Respons valid](hasil/gemini_audit.csv) · [Riwayat permintaan](hasil/percobaan.json) |
 
-Waktu lokal berasal dari eksperimen awal. Pemeringkatan lokal pada uji ulang cocok untuk seluruh 100 daftar. Pengukuran MiniLM semantik berhenti sebelum pengurutan, sedangkan metode fusi menyertakan pengurutan.
+### Verifikasi tanpa API
+
+Unduh repositori dan buka terminal di folder utama. [Skrip verifikasi](verifikasi.py) memeriksa kandidat, skor berpasangan dan interval bootstrap untuk 20 kueri.
+
+```bash
+python -m pip install numpy pandas
+python verifikasi.py
+```
+
+Waktu lokal berasal dari eksperimen awal. Seluruh 100 daftar peringkat lokal cocok pada uji ulang. Pengukuran MiniLM semantik berhenti sebelum pengurutan, sedangkan pengukuran metode fusi mencakup pengurutan.
 
 ## Eksperimen awal pada 960 kueri
 
@@ -106,18 +140,22 @@ Waktu lokal berasal dari eksperimen awal. Pemeringkatan lokal pada uji ulang coc
 
 Setelah pemeringkatan ulang, nDCG@10 meningkat pada 341 kueri, tetap pada 178 kueri, dan menurun pada 441 kueri. Sebanyak 20 kueri yang digunakan dalam studi pendahuluan merupakan bagian dari 960 kueri tersebut.
 
-## Versi model
+<details>
+<summary><strong>Versi model dan sumber data</strong></summary>
 
-Notebook menggunakan ID revisi Hugging Face berikut agar eksperimen ulang memuat berkas model yang sama. Kedua ID sudah tercantum dalam kode.
+### Versi model
+
+Model pemeringkatan ulang yang digunakan adalah `gemini-3.5-flash-lite` dengan suhu 0. Notebook menggunakan ID revisi Hugging Face berikut agar eksperimen ulang memuat berkas model yang sama. Kedua ID sudah tercantum dalam kode.
 
 | Model | Repositori | ID revisi |
 |---|---|---|
 | MiniLM | sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | `e8f8c211226b894fcb81acc59f3b34ba3efd5f42` |
 | E5-small | intfloat/multilingual-e5-small | `614241f622f53c4eeff9890bdc4f31cfecc418b3` |
 
-## Sumber data dan model
+### Sumber data dan model
 
 - [Artikel MIRACL](https://aclanthology.org/2023.tacl-1.63/) dan [kumpulan kueri beserta penilaian relevansi](https://huggingface.co/datasets/miracl/miracl)
 - [Indeks MIRACL untuk Pyserini](https://castorini.github.io/pyserini/2cr/miracl.html)
 - [MiniLM multibahasa](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2) dan [E5-small multibahasa](https://huggingface.co/intfloat/multilingual-e5-small)
 
+</details>
