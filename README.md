@@ -1,39 +1,80 @@
-# Penggabungan BM25 dengan MiniLM dan E5 untuk Temu Kembali Teks Bahasa Indonesia pada MIRACL
+# Pencarian teks bahasa Indonesia di MIRACL dengan BM25, MiniLM, dan E5
 
-Apakah pemeringkatan ulang berdasarkan kemiripan makna dapat meningkatkan relevansi sepuluh hasil teratas BM25? Studi pendahuluan ini membandingkan lima metode pada 20 kueri bahasa Indonesia dari 960 kueri dalam set pengembangan MIRACL. Indeks pencarian mencakup 1.446.315 potongan teks Wikipedia Indonesia.
+[![Buka di Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1X7D37RkkjnWKppOvTkb9lTpMhsKXbLmi?usp=sharing) **[Baca naskah (PDF)](journal/JIKI_Lecturer.pdf)** · [Unduh versi Word](journal/JIKI_Lecturer.docx) · [Lihat notebook](MIRACL_20_Query_Review.ipynb) · [Lihat hasil (CSV)](reported_metrics.csv)
 
-Parameter dipilih menggunakan 240 kueri latih. Pemilihan sampel menggunakan nilai awal bilangan acak (*seed*) 42. Pada 20 kueri yang diuji, **BM25 yang dipadukan dengan E5-small memperoleh rata-rata nDCG@10 tertinggi, yaitu 0,7024**. Hasil ini belum menggambarkan kinerja pada seluruh set pengembangan.
+*Combining BM25 with MiniLM and E5 for Indonesian Passage Retrieval on MIRACL* · Naskah penelitian
 
-## Menjalankan eksperimen di Google Colab
+**Apakah pencarian membaik jika BM25 juga mempertimbangkan kemiripan makna?** Pada 20 kueri yang diuji, penggabungan skor BM25 dan E5-small menaikkan rata-rata nDCG@10 dari **0,4750** menjadi **0,7024**. Kedua metode menggunakan 100 kandidat yang sama untuk setiap kueri. Artinya, E5-small membantu menempatkan teks yang relevan lebih dekat ke urutan teratas.
 
-1. Unduh [MIRACL_20_Query_Review.ipynb](MIRACL_20_Query_Review.ipynb) melalui tombol **Download raw file** di GitHub.
-2. Buka [Google Colab](https://colab.research.google.com/), pilih **File → Upload notebook**, lalu pilih berkas yang sudah diunduh.
-3. Gunakan sesi baru dengan GPU dan Python 3.12 atau lebih baru. Sel penyiapan akan memasang Java 21 dan pustaka Python. Pastikan ruang penyimpanan cukup untuk indeks Lucene dan kedua model.
-4. Periksa sel penyiapan dan pemuatan data sebelum menjalankannya. Pengaturan `trust_remote_code=True` mengizinkan eksekusi skrip pemuatan data MIRACL. Jika perlu autentikasi, tambahkan `HF_TOKEN` melalui menu **Secrets** di Colab.
-5. Jalankan sel secara berurutan. Untuk membandingkan lima metode tanpa memanggil API Gemini, pertahankan `EVAL_N = 20` dan `GEMINI_MAX_CALLS = 0`.
-6. Sel terakhir akan memulai pengunduhan `MIRACL_Trial_20_Results.zip`. Jika unduhan terblokir, unduh berkas tersebut dari panel **Files** di Colab sebelum sesi berakhir.
+[Hasil utama](#hasil-utama) · [Metode](#metode) · [Panduan Colab](#panduan-colab) · [Arsip eksperimen](#arsip-hasil-eksperimen)
 
-### Menggunakan VS Code dengan Colab
+## Hasil utama
 
-Buka folder repositori di VS Code dan pasang [ekstensi Google Colab](https://marketplace.visualstudio.com/items?itemName=Google.colab). Buka notebook, pilih **Select Kernel → Colab**, masuk ke akun Google, lalu pilih sesi dengan GPU. Pastikan GPU tersedia sebelum mengunduh data.
+Tabel berikut menggabungkan [skor pencarian](reported_metrics.csv) dan [waktu pemrosesan](recorded_latency.csv) dari Tabel 5 dan 7 dalam naskah. Angka menggunakan titik desimal seperti pada berkas CSV.
 
-Untuk mengakses **Secrets** dan mengunduh arsip hasil dengan mudah, gunakan Colab di peramban. Jika ingin menjalankan notebook dengan Python di komputer sendiri, sesuaikan terlebih dahulu langkah instalasi, lokasi berkas, serta cara mengunggah dan mengunduh berkas.
+| Kode | Metode | nDCG@10 ↑ | MRR@10 ↑ | Recall@100 ↑ | Rata-rata ms/kueri ↓ |
+|:--|:--|--:|--:|--:|--:|
+| B | BM25 awal | 0.4714 | 0.4947 | 0.9367 | 11.11 |
+| S | Kandidat B, diurutkan hanya dengan MiniLM | 0.4707 | 0.5396 | 0.9367 | 296.57 |
+| T | BM25 setelah penyetelan | 0.4750 | 0.5026 | **0.9533** | **8.57** |
+| M | BM25 setelah penyetelan + MiniLM | 0.5678 | 0.6028 | **0.9533** | 295.23 |
+| E | BM25 setelah penyetelan + E5-small | **0.7024** | **0.7750** | **0.9533** | 443.36 |
 
-## Hasil evaluasi pada 20 kueri
+**Cara membaca tabel.** nDCG@10 memberi nilai lebih tinggi jika teks relevan muncul lebih awal dalam sepuluh hasil teratas. MRR@10 berfokus pada posisi hasil relevan pertama. Recall@100 mengukur proporsi teks relevan yang masuk ke dalam 100 kandidat.
 
-Tabel ini dan [reported_metrics.csv](reported_metrics.csv) memuat hasil eksperimen awal yang dilaporkan pada Tabel 5 artikel. Angka menggunakan titik desimal agar mudah dibandingkan dengan berkas CSV.
+E5-small memberi hasil terbaik dalam sampel ini, tetapi membutuhkan rata-rata 443,36 ms per kueri. BM25 setelah penyetelan paling cepat dengan 8,57 ms per kueri. Waktu ini diukur pada sesi eksperimen dan dapat berubah pada perangkat lain.
 
-| Metode | nDCG@10 | MRR@10 | Recall@100 |
-|---|---:|---:|---:|
-| BM25 awal | 0.4714 | 0.4947 | 0.9367 |
-| BM25 awal dengan pemeringkatan ulang oleh MiniLM | 0.4707 | 0.5396 | 0.9367 |
-| BM25 setelah penyetelan parameter | 0.4750 | 0.5026 | 0.9533 |
-| BM25 setelah penyetelan + MiniLM | 0.5678 | 0.6028 | 0.9533 |
-| BM25 setelah penyetelan + E5-small | 0.7024 | 0.7750 | 0.9533 |
+### Berapa kueri yang membaik?
 
-MiniLM dan E5-small mengurutkan ulang 100 kandidat yang sama dari BM25 setelah penyetelan. Urutan hasil dapat berubah, tetapi cakupan kandidat tetap sama. Karena itu, ketiga metode tersebut memiliki nilai Recall@100 yang sama.
+[Perbandingan berpasangan](recorded_paired.csv) menggunakan **BM25 awal (B)** sebagai acuan untuk setiap kueri. Selisih berikut berbeda dari perbandingan dengan BM25 setelah penyetelan (T) di atas.
 
-Arsip asli tidak menyertakan daftar peringkat setiap kueri untuk kelima metode. Berkas Gemini hanya mencakup satu kueri yang berhasil diproses.
+| Metode | Membaik | Tetap | Menurun | Δ nDCG@10 | Interval bootstrap 95% |
+|:--|--:|--:|--:|--:|:--|
+| M · BM25 + MiniLM | 10 | 6 | 4 | +0.0964 | [−0.0153, 0.1995] |
+| E · BM25 + E5-small | 12 | 8 | 0 | +0.2310 | [0.1235, 0.3571] |
+
+Interval MiniLM mencakup nol, sehingga arah perubahan rata-ratanya masih belum pasti. Studi ini hanya mencakup **20 dari 960 kueri pengembangan**. Kinerja E5-small pada seluruh set pengembangan masih perlu diuji.
+
+## Metode
+
+Indeks MIRACL memuat **1.446.315 potongan teks Wikipedia bahasa Indonesia**. Peneliti memilih parameter pada 240 kueri latih, lalu membandingkan kelima metode pada sampel kueri pengembangan yang sama (*seed* 42).
+
+```mermaid
+flowchart TD
+    Q["Kueri bahasa Indonesia"] --> B["BM25 awal · 100 kandidat"]
+    Q --> T["BM25 setelah penyetelan · 100 kandidat"]
+    B --> A["B · Skor BM25 awal"]
+    B --> S["S · Skor MiniLM saja"]
+    T --> C["T · Skor BM25 hasil penyetelan"]
+    T --> M["M · BM25 + MiniLM"]
+    T --> E["E · BM25 + E5-small"]
+    style E fill:#dcfce7,stroke:#15803d,color:#14532d
+```
+
+BM25 menilai kecocokan kata. MiniLM dan E5-small menilai kedekatan makna antara kueri dan teks. Untuk metode M dan E, skor kedua komponen dinormalisasi ke rentang 0–1 per kueri sebelum digabungkan.
+
+| Pengaturan terpilih | Panjang masukan | Bobot BM25 | Bobot semantik |
+|:--|--:|--:|--:|
+| [MiniLM](recorded_fusion_grid.csv) | 128 token | 50% | 50% |
+| [E5-small](recorded_fusion_grid.csv) | 256 token | 30% | 70% |
+
+[Kombinasi BM25 terpilih](recorded_bm25_grid.csv) adalah `k1 = 1.2` dan `b = 0.2`. Untuk melihat pengaruh penggabungan skor, bandingkan T, M, dan E. Metode S menggunakan kandidat dari B dan mengabaikan skor BM25 saat mengurutkan ulang.
+
+## Panduan Colab
+
+1. **[Buka Google Colab](https://colab.research.google.com/drive/1X7D37RkkjnWKppOvTkb9lTpMhsKXbLmi?usp=sharing)** lalu pilih **File → Save a copy in Drive** untuk mencoba perubahan di salinan sendiri. Jika tautan Drive meminta izin, [buka notebook GitHub langsung di Colab](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/MIRACL_20_Query_Review.ipynb).
+2. Pilih **Runtime → Change runtime type → GPU**. Gunakan sesi baru dengan Python 3.12 atau lebih baru. Sediakan ruang untuk indeks Lucene dan kedua model.
+3. Di sel kode pertama, pilih jumlah kueri dari tabel di bawah. Biarkan `GEMINI_MAX_CALLS = 0` untuk menjalankan kelima metode tanpa API Gemini.
+4. Tinjau sel instalasi dan pemuatan data. Notebook memasang Java 21 serta pustaka Python. Opsi `trust_remote_code=True` menjalankan skrip pemuatan data MIRACL. Jika autentikasi diperlukan, simpan `HF_TOKEN` di **Secrets**.
+5. Jalankan sel secara berurutan. Setelah sel terakhir selesai, simpan arsip ZIP dari unduhan atau panel **Files** sebelum sesi berakhir.
+
+| Tujuan | Pengaturan | Hasil yang diperiksa |
+|:--|:--|:--|
+| Mencoba alur kerja | `EVAL_N = 4` | Periksa peringkat empat kueri. Penyetelan pada 240 kueri latih tetap berjalan. |
+| Mengulang studi | `EVAL_N = 20` | Buka `MIRACL_Trial_20_Results.zip` dan bandingkan dengan Tabel 5. |
+| Memperluas evaluasi | `EVAL_N = 960` | Gunakan seluruh set pengembangan. Siapkan waktu komputasi lebih lama. |
+
+**Coba telusuri satu kueri.** Buka `per_query_metrics.csv`, pilih kueri dengan selisih nDCG@10 terbesar antara T dan E, lalu cari ID yang sama di `rankings.csv`. Periksa teks mana yang masuk atau keluar dari sepuluh besar setelah E5-small mengurutkan ulang kandidat.
 
 ### Memeriksa hasil eksperimen ulang
 
@@ -45,6 +86,17 @@ Ekstrak arsip hasil, lalu buka `dashboard.html`. Bandingkan `table_retrieval_met
 - `rankings.csv` memuat urutan hasil pencarian.
 
 Waktu pemrosesan dapat berbeda menurut perangkat keras dan kondisi sesi.
+
+Arsip eksperimen awal hanya memuat ringkasan. Berkas peringkat per kueri yang dihasilkan notebook berasal dari sesi yang baru dijalankan.
+
+<details>
+<summary>Alternatif untuk pengguna VS Code</summary>
+
+Buka folder repositori di VS Code dan pasang [ekstensi Google Colab](https://marketplace.visualstudio.com/items?itemName=Google.colab). Buka notebook, pilih **Select Kernel → Colab**, masuk ke akun Google, lalu pilih sesi dengan GPU. Pastikan GPU tersedia sebelum mengunduh data.
+
+Untuk mengakses **Secrets** dan mengunduh arsip hasil dengan mudah, gunakan Colab di peramban. Jika ingin menjalankan notebook dengan Python di komputer sendiri, sesuaikan terlebih dahulu langkah instalasi, lokasi berkas, serta cara mengunggah dan mengunduh berkas.
+
+</details>
 
 ## Eksperimen tambahan dengan Gemini
 
@@ -97,3 +149,4 @@ Notebook menggunakan ID revisi Hugging Face berikut agar eksperimen ulang memuat
 - [Artikel MIRACL](https://aclanthology.org/2023.tacl-1.63/) dan [kumpulan kueri beserta penilaian relevansi](https://huggingface.co/datasets/miracl/miracl)
 - [Indeks MIRACL untuk Pyserini](https://castorini.github.io/pyserini/2cr/miracl.html)
 - [MiniLM multibahasa](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2) dan [E5-small multibahasa](https://huggingface.co/intfloat/multilingual-e5-small)
+
