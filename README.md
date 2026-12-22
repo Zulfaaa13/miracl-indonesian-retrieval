@@ -6,9 +6,19 @@
 
 **Seberapa besar manfaat menambahkan kemiripan makna ke skor BM25?** Pada 20 kueri yang sama, penggabungan BM25 dengan E5-small menghasilkan nDCG@10 tertinggi, yakni **0,7024**, dibandingkan dengan **0,4750** untuk BM25 setelah penyetelan. Pada jalur MiniLM, Gemini menaikkan skor rata-rata dari **0,5678** menjadi **0,5955**.
 
-[Hasil utama](#hasil-utama) · [Gemini](#pemeringkatan-ulang-dengan-gemini) · [Metode](#metode) · [Panduan Colab](#panduan-colab) · [Arsip eksperimen](#arsip-hasil-eksperimen)
+[Demo pencarian](#demo-pencarian) · [Hasil utama](#hasil-utama) · [Gemini](#pemeringkatan-ulang-dengan-gemini) · [Metode](#metode) · [Panduan Colab](#panduan-colab) · [Arsip eksperimen](#arsip-hasil-eksperimen)
 
-> **Ingin mencoba satu kueri?** [Buka uji singkat di Colab](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/Uji_Dosen.ipynb). Uji ini memakai CPU dan kunci Gemini milik Anda. Untuk memeriksa hasil tanpa kunci API, gunakan [arsip dan skrip verifikasi](#arsip-hasil-eksperimen).
+## Demo pencarian
+
+**[Buka pencarian BM25 di Colab](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/MIRACL_20_Query_Review.ipynb)** · CPU cukup · Tanpa kunci API
+
+1. Jalankan sel instalasi pertama di bagian 1.
+2. Di bagian **1.1**, isi `KATA_KUNCI` dengan `sejarah kemerdekaan Indonesia` atau pertanyaan lain.
+3. Jalankan sel demo untuk melihat hingga 10 kutipan Wikipedia, ID dokumen, dan skor BM25. Untuk kueri berikutnya, cukup jalankan ulang sel demo.
+
+Unduhan indeks pertama dapat memerlukan waktu. Demo ini memakai BM25 dasar dan tidak mengubah hasil penelitian. Kosongkan kolom untuk melewati demo.
+
+> **Ingin menguji Gemini?** [Buka uji singkat di Colab](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/Uji_Dosen.ipynb). Uji ini memakai CPU dan kunci Gemini milik Anda. Untuk memeriksa hasil tanpa kunci API, gunakan [arsip dan skrip verifikasi](#arsip-hasil-eksperimen).
 
 ## Hasil utama
 
@@ -82,6 +92,7 @@ Untuk 19 kueri, BM25 menemukan 100 kandidat per kueri. Untuk kueri 1041, BM25 me
 
 | Tujuan | Buka di Colab | Kebutuhan |
 |:--|:--|:--|
+| Mencari dengan kata kunci | [Demo BM25](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/MIRACL_20_Query_Review.ipynb) · instalasi dan bagian 1.1 | CPU, tanpa kunci API |
 | Mencoba Gemini pada kueri 128 | [Uji satu kueri](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/Uji_Dosen.ipynb) | CPU dan kunci Gemini |
 | Mengulang lima metode lokal | [Eksperimen lengkap](https://colab.research.google.com/drive/1WJPQXo0N7rviD98D0jeLgtWXyoT_XP5j?usp=sharing) · bagian 1–5 | GPU T4, tanpa kunci Gemini |
 | Memeriksa dua metode awal pada 960 kueri | [Eksperimen lengkap](https://colab.research.google.com/drive/1WJPQXo0N7rviD98D0jeLgtWXyoT_XP5j?usp=sharing) · bagian 6 | GPU T4, aktifkan `UJI_960` |
