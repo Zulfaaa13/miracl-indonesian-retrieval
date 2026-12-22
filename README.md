@@ -8,24 +8,7 @@
 
 [Hasil utama](#hasil-utama) · [Gemini](#pemeringkatan-ulang-dengan-gemini) · [Metode](#metode) · [Panduan Colab](#panduan-colab) · [Arsip eksperimen](#arsip-hasil-eksperimen)
 
-**[Unduh ZIP lengkap](https://github.com/Zulfaaa13/miracl-indonesian-retrieval/archive/refs/heads/main.zip)** · [Panduan Windows dan VS Code](#uji-lokal) · [Uji singkat di Colab](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/Uji_Dosen.ipynb)
-
-## Uji lokal
-
-Untuk mencoba tahap Gemini, gunakan Python 3.10 atau lebih baru. Uji ini tidak membutuhkan GPU, Colab, pengunduhan indeks, atau instalasi pustaka tambahan.
-
-1. Unduh dan ekstrak seluruh ZIP. Pertahankan folder `hasil` di samping `uji.py`.
-2. Di **Windows**, klik dua kali `Mulai_Windows.cmd`. Di **VS Code**, pilih **File → Open Folder**, buka folder berisi `uji.py`, lalu jalankan `python uji.py` di **Terminal → New Terminal**. Di macOS atau Linux gunakan `python3 uji.py`.
-3. Tekan **1** untuk memeriksa hasil tersimpan atau **2** untuk meminta peringkat baru dari Gemini.
-
-| Pilihan | Perintah langsung | Hasil |
-|:--|:--|:--|
-| 1 · Tanpa internet | `python uji.py arsip` | Menghitung ulang rata-rata dari 20 pasangan skor tersimpan dan membandingkannya dengan Tabel 8. |
-| 2 · Gemini langsung | `python uji.py gemini` | Mengirim kueri 128 dan sepuluh kutipan Wikipedia ke Gemini 3.5 Flash-Lite, lalu menampilkan urutan dan skor sebelum dan sesudah. |
-
-Untuk pilihan 2, gunakan kunci dari [Google AI Studio](https://aistudio.google.com/apikey). Masukkan saat diminta di terminal. Masukan disembunyikan dan program tidak menyimpan kunci. Jika `GEMINI_API_KEY` sudah tersedia di lingkungan, program langsung menggunakannya. Periksa kuota dan biaya sebelum menjalankan. Jika layanan terganggu, program mencoba hingga tiga kali.
-
-[Kandidat kueri 128](hasil/kueri_128.json) berasal dari eksperimen BM25 dan MiniLM yang tersimpan. Label relevansi hanya dipakai untuk menghitung skor secara lokal. Respons baru dapat berbeda dari arsip. Untuk menjalankan pencarian dan penyetelan dari awal, ikuti [panduan Colab](#panduan-colab).
+> **Ingin mencoba satu kueri?** [Buka uji singkat di Colab](https://colab.research.google.com/github/Zulfaaa13/miracl-indonesian-retrieval/blob/main/Uji_Dosen.ipynb). Uji ini memakai CPU dan kunci Gemini milik Anda. Untuk memeriksa hasil tanpa kunci API, gunakan [arsip dan skrip verifikasi](#arsip-hasil-eksperimen).
 
 ## Hasil utama
 
